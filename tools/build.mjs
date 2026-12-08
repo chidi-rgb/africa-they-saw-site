@@ -27,14 +27,14 @@ export const socList = (big = false) => `<ul class="soc${big ? ' big' : ''}">${S
 const decade = y => String(y).slice(0, 3) + '0s';
 const dateStr = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : '';
 
-const head = ({ title, desc, url, img }) => `<!DOCTYPE html>
+const head = ({ title, desc, url, img, imgW, imgH }) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta property="og:site_name" content="The Africa They Saw"><meta property="og:type" content="article">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${url}">${img ? `<meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image">` : ''}
+<meta property="og:url" content="${url}">${img ? `<meta property="og:image" content="${img}">${imgW ? `<meta property="og:image:width" content="${imgW}"><meta property="og:image:height" content="${imgH}">` : ''}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${img}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/archive/archive.css">
@@ -81,7 +81,7 @@ const cards = posts.map(p => `<a class="card" href="/archive/${p.slug}/" data-co
  <figure class="mount"><img src="/archive/images/${esc(p.image)}" width="1080" height="1350" alt="${esc(p.alt)}" loading="lazy"><figcaption><span>${esc(p.place ? p.place + ', ' + p.country : p.country)}</span><b>${p.year}</b></figcaption></figure>
  <h3>${esc(p.title)}, ${p.year}</h3><p>${esc(p.summary)}</p><small>${esc(p.credit.replace(/^Photos?: /, ''))} ${esc(p.licence)}</small></a>`).join('\n');
 
-const index = head({ title: 'The Archive · The Africa They Saw', desc: 'Every photo and story we have posted, by country and decade: Africa from the 1950s to 1999, seen by people who came from somewhere else.', url: `${SITE_URL}/archive/`, img: posts[0] ? `${SITE_URL}/archive/images/${posts[0].image}` : '' }) + `
+const index = head({ title: 'The Archive · The Africa They Saw', desc: 'Every photo and story we have posted, by country and decade: Africa from the 1950s to 1999, seen by people who came from somewhere else.', url: `${SITE_URL}/archive/`, img: `${SITE_URL}/images/og-card-onitsha-bus-1962.jpg`, imgW: 1200, imgH: 627 }) + `
 <section class="band intro"><div class="wrap"><h1>The Archive</h1>
 <p>Every photo and story we post lives here, with its full caption and credit. Pick a country or a decade, or start with the newest.</p></div></section>
 <main class="band"><div class="wrap">
