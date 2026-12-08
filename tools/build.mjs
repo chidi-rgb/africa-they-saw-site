@@ -112,4 +112,24 @@ home = home.replace(/<!--SOC-->[\s\S]*?<!--\/SOC-->/g, `<!--SOC-->${socList()}<!
            .replace(/<!--SOCBIG-->[\s\S]*?<!--\/SOCBIG-->/g, `<!--SOCBIG-->${socList(true)}<!--/SOCBIG-->`);
 fs.writeFileSync(homeFile, home);
 
+// sitemap.xml and robots.txt, for Google Search Console
+const urls = [`${SITE_URL}/`, `${SITE_URL}/archive/`, ...posts.map(p => `${SITE_URL}/archive/${p.slug}/`)];
+fs.writeFileSync(path.join(site, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}
+</urlset>
+`);
+fs.writeFileSync(path.join(site, 'robots.txt'), `User-agent: *\nDisallow: /thanks.html\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+
+// Visitor analytics: Cloudflare Web Analytics (no cookies). Paste the site token here to switch it on.
+const CF_BEACON_TOKEN = '';
+if (CF_BEACON_TOKEN) {
+  const beacon = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${CF_BEACON_TOKEN}"}'></script>`;
+  const pages = [path.join(site, 'index.html'), path.join(site, 'thanks.html'), path.join(arch, 'index.html'), ...posts.map(p => path.join(arch, p.slug, 'index.html'))];
+  for (const f of pages) {
+    const h = fs.readFileSync(f, 'utf8');
+    if (!h.includes('cloudflareinsights.com')) fs.writeFileSync(f, h.replace('</head>', beacon + '</head>'));
+  }
+}
+
 console.log(`Built ${posts.length} archive post(s): ${posts.map(p => p.slug).join(', ')}`);
