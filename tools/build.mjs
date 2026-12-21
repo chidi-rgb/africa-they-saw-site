@@ -68,16 +68,17 @@ posts.forEach((p, i) => {
   <div class="cap">${p.caption.map(c => `<p>${esc(c)}</p>`).join('')}</div>
   <div class="cta"><p>Do you know this place, or the people in it? Were you there?</p><a class="btn" href="/#share">Share your story</a></div>
   <p class="credit">${esc(p.credit)} <a href="${esc(p.licence_url)}" rel="license">${esc(p.licence)}</a>. ${esc(p.changes)}${p.posted ? `<br>Posted ${dateStr(p.posted)}.` : ''}</p>
-  <nav class="pager" aria-label="More from the archive">${older ? `<a href="/archive/${older.slug}/">← ${esc(older.title)}, ${older.year}</a>` : '<span></span>'}<a href="/archive/">All posts</a>${newer ? `<a href="/archive/${newer.slug}/">${esc(newer.title)}, ${newer.year} →</a>` : '<span></span>'}</nav>
+  <nav class="pager" aria-label="More from the archive">${older ? `<a href="/archive/${older.slug}/">← ${esc(older.title)}, ${older.year}</a>` : '<span></span>'}<a href="/archive/">All posts</a>${newer ? `<a href="/archive/${newer.slug}/"${newer.show_from ? ` data-from="${esc(newer.show_from)}"` : ''}>${esc(newer.title)}, ${newer.year} →</a>` : '<span></span>'}</nav>
  </article>
-</div></main>` + foot;
+</div></main>
+<script>document.querySelectorAll('[data-from]').forEach(a=>{if(Date.now()<Date.parse(a.dataset.from))a.replaceWith(document.createElement('span'))});</script>` + foot;
   fs.mkdirSync(path.join(arch, p.slug), { recursive: true });
   fs.writeFileSync(path.join(arch, p.slug, 'index.html'), html);
 });
 
 const countries = [...new Set(posts.map(p => p.country))].sort();
 const decades = [...new Set(posts.map(p => decade(p.year)))].sort();
-const cards = posts.map(p => `<a class="card" href="/archive/${p.slug}/" data-country="${esc(p.country)}" data-decade="${decade(p.year)}">
+const cards = posts.map(p => `<a class="card" href="/archive/${p.slug}/" data-country="${esc(p.country)}" data-decade="${decade(p.year)}"${p.show_from ? ` data-from="${esc(p.show_from)}"` : ''}>
  <figure class="mount"><img src="/archive/images/${esc(p.image)}" width="1080" height="1350" alt="${esc(p.alt)}" loading="lazy"><figcaption><span>${esc(p.place ? p.place + ', ' + p.country : p.country)}</span><b>${p.year}</b></figcaption></figure>
  <h3>${esc(p.title)}, ${p.year}</h3><p>${esc(p.summary)}</p><small>${esc(p.credit.replace(/^Photos?: /, ''))} ${esc(p.licence)}</small></a>`).join('\n');
 
@@ -96,7 +97,10 @@ ${cards}
  <p class="empty" id="none" hidden>Nothing from here yet. Were you there? <a href="/#share">Send us yours</a>.</p>
 </div></main>
 <script>
-{const $=id=>document.getElementById(id),cards=[...document.querySelectorAll('.card')];
+{const $=id=>document.getElementById(id),now=Date.now();
+document.querySelectorAll('.card[data-from]').forEach(k=>{if(now<Date.parse(k.dataset.from))k.remove()});
+const cards=[...document.querySelectorAll('.card')];
+[['fc','country'],['fd','decade']].forEach(([id,key])=>[...$(id).options].forEach(o=>{if(o.value&&!cards.some(k=>k.dataset[key]===o.value))o.remove()}));
 const qs=new URLSearchParams(location.search);if(qs.get('country'))$('fc').value=qs.get('country');if(qs.get('decade'))$('fd').value=qs.get('decade');
 const draw=()=>{const c=$('fc').value,d=$('fd').value;let n=0;cards.forEach(k=>{const on=(!c||k.dataset.country===c)&&(!d||k.dataset.decade===d);k.hidden=!on;n+=on});
 $('none').hidden=n>0;$('count').textContent=n+(n===1?' post':' posts');
